@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-eduhub-navy: #0b1526;
+  --color-eduhub-navy-soft: #112038;
+  --color-eduhub-gold: #c5a059;
+  --color-eduhub-gold-light: #d4af37;
+  --color-eduhub-gold-dark: #b88e3e;
+  --color-eduhub-cream: #f8f7f4;
+  --color-eduhub-cream-dark: #f4f1ea;
+  --font-serif-brand: "Cinzel", ui-serif, Georgia, serif;
+  --font-sans-brand: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --nav-capsule-h: 4.75rem;
+  --nav-logo-inset-y: 0.875rem;
+  --nav-logo-max-h: calc(var(--nav-capsule-h) - var(--nav-logo-inset-y));
+  --nav-logo-max-w: min(100%, 16rem);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans-brand);
+}
+
+/* Offset para header fixo ao navegar por âncora */
+#cabecalhoPrincipal,
+[id$="Secao"] {
+  scroll-margin-top: var(--nav-capsule-h);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s ease-out forwards;
+}
+
+.animate-scaleUp {
+  animation: scaleUp 0.28s ease-out forwards;
+}
+
+@keyframes slideUpPopup {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slideUpPopup {
+  animation: slideUpPopup 0.35s ease-out forwards;
+}
+
+/* Halo dourado sutil atrás da logo oficial */
+.logo-golden-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.logo-golden-glow::before {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+  z-index: 0;
+  border-radius: 0.75rem;
+  background: radial-gradient(
+    ellipse 85% 70% at 50% 50%,
+    rgba(212, 175, 55, 0.28) 0%,
+    rgba(197, 160, 89, 0.12) 42%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.logo-golden-glow::after {
+  content: "";
+  position: absolute;
+  inset: -2px -4px;
+  z-index: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 18px rgba(197, 160, 89, 0.22);
+  pointer-events: none;
+}
+
+.logo-golden-glow > img {
+  position: relative;
+  z-index: 1;
+}
+
+/* Barra de navegação fixa no topo */
+.capsula-navegacao {
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(11, 21, 38, 0.06);
+  background: linear-gradient(
+    118deg,
+    rgba(255, 253, 250, 0.98) 0%,
+    rgba(252, 249, 243, 0.97) 22%,
+    rgba(250, 245, 236, 0.96) 50%,
+    rgba(252, 249, 243, 0.97) 78%,
+    rgba(255, 253, 250, 0.98) 100%
+  );
+}
+
+.capsula-navegacao--full {
+  border-radius: 0;
+  box-shadow: 0 1px 0 rgba(232, 227, 215, 0.9), 0 4px 12px rgba(11, 21, 38, 0.05);
+}
+
+.capsula-navegacao--dropdown {
+  box-shadow: 0 8px 24px rgba(11, 21, 38, 0.08);
+}
+
+.capsula-navegacao::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0.035) 0%,
+    rgba(197, 160, 89, 0.065) 35%,
+    rgba(212, 175, 55, 0.08) 50%,
+    rgba(197, 160, 89, 0.065) 65%,
+    rgba(212, 175, 55, 0.035) 100%
+  );
+}
+
+.capsula-navegacao > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo institucional — proporcional à cápsula do header (nunca ultrapassa a barra) */
+.logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  max-height: var(--nav-capsule-h);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.logo-wrap .logo-header-nav-img,
+.logo-header-nav-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: auto;
+  width: auto;
+  max-height: var(--nav-logo-max-h);
+  max-width: var(--nav-logo-max-w);
+  object-fit: contain;
+  object-position: left center;
+  background: transparent;
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 1px 1px rgba(11, 21, 38, 0.06));
+}
+
+@media (min-width: 640px) {
+  :root {
+    --nav-logo-max-w: min(100%, 18rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-logo-max-w: min(100%, 20rem);
+  }
+}
+
+.editor-rich-text:empty::before {
+  content: attr(data-placeholder);
+  color: rgb(148 163 184);
+  pointer-events: none;
+}
+
+.editor-rich-text h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+  color: #0e1b33;
+}
+
+.editor-rich-text blockquote {
+  border-left: 3px solid #c5a059;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #334155;
+}
+
+.editor-rich-text a {
+  color: #8c6b23;
+  text-decoration: underline;
+}
+
+.editor-rich-text ul,
+.editor-rich-text ol {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}

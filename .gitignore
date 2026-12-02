@@ -1,0 +1,61 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.swo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Frontend Vite
+frontend/dist/
+
+# API runtime / local
+api/dist/
+api/node_modules/
+api/storage/
+api/uploads/
+api/*.db
+api/*.db-journal
+api/prisma/*.db
+api/prisma/*.db-journal
+
+# Local tooling / IDE
+.vscode/
+.idea/
+*.local
+
+# OS / cloud sync noise
+desktop.ini
+.Spotlight-V100
+.Trashes
+
+# Tests / reports
+.nyc_output/
+playwright-report/
+test-results/
+
+# Canvas / agent scratch (não vai para produção)
+*.canvas.tsx
+.cursor/
+
+# pastas de scaffolding legado
+.aistudio/
+**/.aistudio/
+
+
+# midias CMS pesadas (limite GitHub 100MB)
+public/midias/hub/cms/*.mp4
+public/midias/hub/cms/*.mov
+.vite/
+
+
+api/prisma/prisma/

@@ -1,0 +1,50 @@
+{
+  "name": "eduhub-plataforma",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/kill-dev-ports.mjs",
+    "dev": "concurrently -k -n api,front -c green,blue \"npm run dev:api\" \"npx --yes wait-on tcp:127.0.0.1:5000 && npm run dev:front\"",
+    "dev:front": "vite --host=0.0.0.0",
+    "dev:api": "npm run dev --prefix api",
+    "dev:worker": "npm run worker --prefix api",
+    "build": "npm run build:front && npm run build:api",
+    "build:front": "vite build",
+    "build:api": "npm run build --prefix api",
+    "db:up": "docker compose up -d",
+    "db:migrate": "npm run db:migrate --prefix api",
+    "db:seed": "npm run db:seed --prefix api",
+    "db:setup": "npm run db:up && timeout /t 5 && npm run db:migrate && npm run db:seed",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "security:check": "node scripts/security-check.mjs",
+    "test:refresh": "npm run test:refresh --prefix api",
+    "ci": "npm run lint && npm run security:check && npm run test:refresh && npm run build"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@tanstack/react-query": "^5.69.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "axios": "^1.8.4",
+    "dompurify": "^3.4.14",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-router-dom": "^7.4.0",
+    "sonner": "^2.0.3",
+    "vite": "^6.2.3"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.0.12",
+    "@types/react-dom": "^19.0.4",
+    "autoprefixer": "^10.4.21",
+    "concurrently": "^9.1.2",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2"
+  }
+}

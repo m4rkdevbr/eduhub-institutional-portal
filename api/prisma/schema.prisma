@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TabelaUsuario {
+  idUsuario              String   @id @default(uuid())
+  nomeCompleto           String
+  emailInstitucional     String   @unique
+  senhaHash              String
+  senhaPendenteDefinicao Boolean  @default(false)
+  resetSenhaTokenHash    String?
+  resetSenhaExpira       DateTime?
+  orgaoVinculado         String
+  cargoFuncao            String
+  perfilAcesso           String
+  codigoContratoAta      String?
+  estaAtivo              Boolean  @default(true)
+  dataCriacao            DateTime @default(now())
+  ultimoAcessoTimestamp  DateTime?
+
+  notificacoes           TabelaNotificacaoPainel[]
+  chamados               TabelaChamadoSuporte[]
+  contatos               TabelaContatoInstitucional[]
+  campanhasNewsletter    TabelaNewsletterCampanha[]
+  refreshTokens          TabelaRefreshToken[]
+
+  @@index([resetSenhaTokenHash])
+  @@map("tabelaUsuarios")
+}
+
+model TabelaRefreshToken {
+  idToken           String    @id @default(uuid())
+  jti               String    @unique
+  tokenHash         String
+  idUsuario         String
+  familiaId         String
+  dataExpiracao     DateTime
+  dataCriacao       DateTime  @default(now())
+  dataRevogacao     DateTime?
+  substituidoPorJti String?
+  userAgent         String?
+  ipOrigem          String?
+
+  usuario           TabelaUsuario @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
+
+  @@index([idUsuario])
+  @@index([familiaId])
+  @@index([tokenHash])
+  @@map("tabelaRefreshTokens")
+}
+
+model TabelaCliente {
+  idCliente      String   @id @default(uuid())
+  nomeCliente    String
+  tipoEntidade   String
+  localizacao    String?
+  uf             String?
+  logoUrl        String?
+  publicavel     Boolean  @default(false)
+  dataCriacao    DateTime @default(now())
+
+  cases          TabelaCaseSucesso[]
+  links          TabelaLinkDirecionado[]
+
+  @@map("tabelaClientes")
+}
+
+model TabelaParceiro {
+  idParceiro       String   @id @default(uuid())
+  nomeParceiro     String
+  descricaoCurta   String?
+  logoUrl          String?
+  siteUrl          String?
+  ordemExibicao    Int      @default(0)
+  ativo            Boolean  @default(true)
+  dataCriacao      DateTime @default(now())
+
+  @@map("tabelaParceiros")
+}
+
+model TabelaCaseSucesso {
+  idCaso                 String   @id @default(uuid())
+  idCliente              String?
+  clienteNome            String
+  tipoEntidade           String
+  localizacao            String?
+  anoInicio              String?
+  escopoGeral            String
+  destaqueMetrico        String?
+  descricaoContida       String?
+  modalidadeContratacao  String?
+  statusAta              String?
+  imagemCapaUrl          String?
+  publicavel             Boolean  @default(false)
+  dataCriacao            DateTime @default(now())
+
+  cliente                TabelaCliente? @relation(fields: [idCliente], references: [idCliente])
+
+  @@map("tabelaCasesSucesso")
+}
+
+model TabelaPrioridadeEducacao {
+  idPrioridade           String   @id @default(uuid())
+  numeroOrdem            Int
+  titulo                 String
+  subtitulo              String?
+  desafioGestaoPublica   String?
+  solucaoProposta         String?
+  indicadoresImpacto     Json?
+  normaLegalReferencia   String?
+  tagDestaque            String?
+  iconeNome              String?
+  imagemIlustrativaUrl   String?
+  ativo                  Boolean  @default(true)
+
+  @@index([numeroOrdem])
+  @@map("tabelaPrioridadesEducacao")
+}
+
+model TabelaArtigoHub {
+  idArtigo               String   @id @default(uuid())
+  titulo                 String
+  slugUrl                String   @unique
+  categoria              String
+  tempoLeituraMinutos    Int      @default(5)
+  dataPublicacao         DateTime @default(now())
+  autorNome              String
+  autorCargo             String?
+  resumoExecutivo        String
+  conteudoFormatado      Json?
+  destaqueCitacao        String?
+  tagsSeo                Json?
+  tipoMidia              String   @default("artigo")
+  imagemCapaUrl          String?
+  fotoAutorUrl           String?
+  videoYoutubeId         String?
+  totalLeituras          Int      @default(0)
+  publicado              Boolean  @default(false)
+
+  @@index([publicado, dataPublicacao])
+  @@index([categoria])
+  @@map("tabelaArtigosHub")
+}
+
+model TabelaCarrosselDestaque {
+  idDestaque       String   @id @default(uuid())
+  tipoItem         String
+  idReferencia     String?
+  tituloExibicao   String
+  subtitulo        String?
+  imagemUrl        String?
+  linkUrl          String?
+  ordem            Int      @default(0)
+  ativo            Boolean  @default(true)
+  dataInicio       DateTime?
+  dataFim          DateTime?
+
+  @@index([ativo, ordem])
+  @@map("tabelaCarrosselDestaques")
+}
+
+model TabelaLinkDirecionado {
+  idLink                     String   @id @default(uuid())
+  idCliente                  String?
+  nomeClienteAlvo            String
+  tipoOrgao                  String?
+  verticalEscolhida          String
+  finalidadeAcesso           String
+  codigoToken                String   @unique
+  urlCompleta                String
+  urlRedirecionamento        String?
+  metaTagRobots              String   @default("noindex,nofollow")
+  contatoResponsavel         String?
+  statusAcesso               String   @default("ativo")
+  visualizacoesRegistradas   Int      @default(0)
+  dataCriacao                DateTime @default(now())
+  dataExpiracao              DateTime?
+
+  cliente                    TabelaCliente? @relation(fields: [idCliente], references: [idCliente])
+  visualizacoes              TabelaLinkVisualizacao[]
+
+  @@map("tabelaLinksDirecionados")
+}
+
+model TabelaLinkVisualizacao {
+  idVisualizacao   String   @id @default(uuid())
+  idLink           String
+  ipOrigem         String?
+  userAgent        String?
+  dataVisualizacao DateTime @default(now())
+
+  link             TabelaLinkDirecionado @relation(fields: [idLink], references: [idLink], onDelete: Cascade)
+
+  @@index([idLink])
+  @@map("tabelaLinkVisualizacoes")
+}
+
+model TabelaDocumentoRestrito {
+  idDocumento              String   @id @default(uuid())
+  codigoDocumento          String   @unique
+  titulo                   String
+  categoriaDocumento       String
+  orgaoEmissor             String?
+  numeroProcesso           String?
+  dataEmissao              DateTime?
+  tamanhoArquivoMb         Float?
+  formatoExtensao          String   @default("pdf")
+  statusVigencia           String   @default("vigente")
+  nivelSigilo              String   @default("reservado")
+  caminhoArquivoArmazenado String
+  hashIntegridadeSha256    String?
+  perfisPermitidos         Json?
+  codigoContratoAta        String?
+  dataUpload               DateTime @default(now())
+
+  @@index([codigoContratoAta])
+  @@map("tabelaDocumentosRestritos")
+}
+
+model TabelaNotificacaoPainel {
+  idNotificacao    String   @id @default(uuid())
+  idUsuarioDestino String
+  titulo           String
+  mensagem         String
+  categoriaAlerta  String
+  nivelUrgencia    String
+  codigoProtocolo  String
+  foiLida          Boolean  @default(false)
+  horarioRegistro  DateTime @default(now())
+
+  usuario          TabelaUsuario @relation(fields: [idUsuarioDestino], references: [idUsuario], onDelete: Cascade)
+
+  @@index([idUsuarioDestino, foiLida])
+  @@map("tabelaNotificacoesPainel")
+}
+
+model TabelaLeadCaptacao {
+  idLead              String   @id @default(uuid())
+  nomeCompleto        String?
+  emailContato        String
+  telefone            String?
+  orgaoInteresse      String?
+  origemCaptacao      String
+  consentimentoLgpd   Boolean  @default(false)
+  dataCaptacao        DateTime @default(now())
+  foiContactado       Boolean  @default(false)
+  observacoesInternas String?
+
+  @@index([emailContato])
+  @@map("tabelaLeadsCaptacao")
+}
+
+model TabelaNewsletterInscrito {
+  idInscrito       String   @id @default(uuid())
+  emailInscrito    String   @unique
+  nomeOpcional     String?
+  perfilSegmento   String?
+  tokenDescadastro String   @unique @default(uuid())
+  ativo            Boolean  @default(true)
+  dataInscricao    DateTime @default(now())
+
+  @@map("tabelaNewsletterInscritos")
+}
+
+model TabelaNewsletterCampanha {
+  idCampanha       String   @id @default(uuid())
+  tituloInterno    String
+  assuntoEmail     String
+  corpoHtml        String
+  segmentoPerfil   String?
+  statusCampanha   String   @default("rascunho")
+  dataAgendamento  DateTime?
+  totalEnviados    Int      @default(0)
+  totalAbertos     Int      @default(0)
+  idUsuarioCriador String?
+  dataCriacao      DateTime @default(now())
+
+  criador          TabelaUsuario? @relation(fields: [idUsuarioCriador], references: [idUsuario])
+
+  @@index([statusCampanha, dataAgendamento])
+  @@map("tabelaNewsletterCampanhas")
+}
+
+model TabelaContatoInstitucional {
+  idContato          String   @id @default(uuid())
+  idUsuario          String?
+  nomeRemetente      String
+  emailRemetente     String
+  assunto            String
+  mensagem           String
+  dataEnvio          DateTime @default(now())
+  statusAtendimento  String   @default("novo")
+
+  usuario            TabelaUsuario? @relation(fields: [idUsuario], references: [idUsuario])
+
+  @@map("tabelaContatosInstitucionais")
+}
+
+model TabelaEnvioDocumento {
+  idEnvio                   String   @id @default(uuid())
+  tipoDocumento             String
+  emailDestino              String
+  caminhoPdfGerado          String?
+  parametrosPersonalizacao  Json?
+  dataEnvio                 DateTime @default(now())
+  sucessoEnvio              Boolean  @default(false)
+
+  @@map("tabelaEnviosDocumento")
+}
+
+model TabelaChamadoSuporte {
+  idChamado              String   @id @default(uuid())
+  idUsuario              String
+  titulo                 String
+  descricao              String
+  statusChamado          String   @default("aberto")
+  prioridade             String   @default("media")
+  protocoloAtendimento   String   @unique
+  dataAbertura           DateTime @default(now())
+  dataFechamento         DateTime?
+
+  usuario                TabelaUsuario @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
+
+  @@index([idUsuario])
+  @@index([statusChamado])
+  @@map("tabelaChamadosSuporte")
+}
+
+model TabelaMidiaSocialCache {
+  idCache          String   @id @default(uuid())
+  plataforma       String
+  idExterno        String
+  payloadJson      Json
+  dataAtualizacao  DateTime @default(now())
+
+  @@unique([plataforma, idExterno])
+  @@map("tabelaMidiaSocialCache")
+}

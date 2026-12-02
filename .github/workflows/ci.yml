@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: eduhub
+          POSTGRES_PASSWORD: eduhub_dev_2026
+          POSTGRES_DB: eduhubDb
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U eduhub" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    env:
+      REDIS_URL: redis://localhost:6379
+      DATABASE_URL: postgresql://eduhub:eduhub_dev_2026@localhost:5432/eduhubDb?schema=public
+      JWT_SECRET: ci-jwt-secret-not-for-production
+      JWT_REFRESH_SECRET: ci-refresh-secret-not-for-production
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install frontend
+        run: npm ci
+
+      - name: Install API
+        working-directory: api
+        run: npm ci
+
+      - name: Prisma generate
+        working-directory: api
+        run: npx prisma generate
+
+      - name: Typecheck frontend
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build:front
+
+      - name: Build API
+        working-directory: api
+        run: npm run build
+
+      - name: Migrate and seed demo data
+        working-directory: api
+        run: npx prisma migrate deploy && npm run db:seed
+
+      - name: RBAC matrix test
+        working-directory: api
+        run: npm run test:rbac
+
+      - name: Refresh token rotation test
+        working-directory: api
+        run: npm run test:refresh
+
+      - name: Security smoke against the running API
+        run: |
+          (cd api && node dist/server.js > /tmp/api.log 2>&1 &)
+          npx --yes wait-on -t 60000 http://127.0.0.1:5000/api/v1/health
+          npm run security:check
